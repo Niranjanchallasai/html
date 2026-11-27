@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinVault — Personal Expense Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ================= AUTHENTICATION VIEW ================= -->
+  <section id="authView" class="auth-view">
+    <div class="auth-wrapper">
+      <div class="auth-brand-panel">
+        <div class="brand-lockup">
+          <img src="assets/logo.svg" alt="FinVault Logo" class="brand-logo-lg" />
+          <div>
+            <h1 class="brand-name">FinVault</h1>
+            <p class="brand-tagline">Personal Expense Tracker</p>
+          </div>
+        </div>
+
+        <h2 class="auth-hero-title">Master your daily cash flow with clarity.</h2>
+        <p class="auth-hero-desc">
+          Track income and expenses, visualize monthly financial trends, and monitor category-wise spending in a fast, dark-themed dashboard.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li><span class="feature-dot"></span>Real-time balance &amp; monthly savings insights</li>
+          <li><span class="feature-dot"></span>Interactive Bar, Doughnut &amp; Category Analytics charts</li>
+          <li><span class="feature-dot"></span>Isolated per-user storage in browser LocalStorage</li>
+        </ul>
+
+        <div class="security-notice" role="note">
+          <strong>Educational Security Notice:</strong>
+          LocalStorage-based authentication is designed strictly for college demonstrations and offline prototypes. Never rely on client-side LocalStorage or plain-text password storage for real-world production accounts—always use server-side authentication with strong password hashing (bcrypt/Argon2) and secure sessions.
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button
+            type="button"
+            id="loginTabBtn"
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            id="registerTabBtn"
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            Register
+          </button>
+        </div>
+
+        <div id="authAlert" class="auth-alert hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input
+              type="email"
+              id="loginEmail"
+              name="email"
+              placeholder="alex@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                data-target="loginPassword"
+                aria-label="Toggle password visibility"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+          <p class="auth-switch-hint">
+            New to FinVault?
+            <button type="button" id="goToRegisterBtn" class="link-btn">Create an account</button>
+          </p>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <div class="form-group">
+            <label for="regFullName">Full Name</label>
+            <input
+              type="text"
+              id="regFullName"
+              name="fullName"
+              placeholder="Alex Morgan"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="regEmail">Email Address</label>
+            <input
+              type="email"
+              id="regEmail"
+              name="email"
+              placeholder="alex@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="regPassword"
+                name="password"
+                placeholder="Minimum 6 characters"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                data-target="regPassword"
+                aria-label="Toggle password visibility"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regConfirmPassword">Confirm Password</label>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="regConfirmPassword"
+                name="confirmPassword"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                data-target="regConfirmPassword"
+                aria-label="Toggle confirm password visibility"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          <p class="auth-switch-hint">
+            Already have an account?
+            <button type="button" id="goToLoginBtn" class="link-btn">Sign in here</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APPLICATION VIEW ================= -->
+  <div id="appView" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <img src="assets/logo.svg" alt="FinVault Logo" class="brand-logo-sm" />
+          <div>
+            <span class="sidebar-brand-title">FinVault</span>
+            <span class="sidebar-brand-sub">Expense Tracker</span>
+          </div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">
+          &times;
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Menu</p>
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">&#9635;</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transactions">
+          <span class="nav-icon" aria-hidden="true">&#8644;</span>
+          <span>Transactions</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <span class="nav-icon" aria-hidden="true">&#9783;</span>
+          <span>Analytics</span>
+        </button>
+
+        <p class="nav-section-label">Quick Actions</p>
+        <button type="button" id="sidebarAddBtn" class="nav-item">
+          <span class="nav-icon" aria-hidden="true">+</span>
+          <span>Add Transaction</span>
+        </button>
+        <button type="button" id="loadSampleBtn" class="nav-item">
+          <span class="nav-icon" aria-hidden="true">&#9733;</span>
+          <span>Load Sample Data</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="userAvatar" class="user-avatar">AM</div>
+          <div class="user-meta">
+            <p id="userDisplayName" class="user-name">User Name</p>
+            <p id="userDisplayEmail" class="user-email">user@example.com</p>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-logout btn-full">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="header-left">
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="icon-btn mobile-only"
+            aria-label="Open navigation menu"
+          >
+            &#9776;
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Your financial overview at a glance</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="quickIncomeBtn" class="btn btn-income">
+            + Add Income
+          </button>
+          <button type="button" id="quickExpenseBtn" class="btn btn-primary">
+            + Add Expense
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 1. KPI Summary Cards -->
+        <section id="kpiSection" class="kpi-grid" aria-label="Financial Summary">
+          <article class="kpi-card kpi-balance">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Balance</span>
+              <span class="kpi-badge badge-purple">Net</span>
+            </div>
+            <p id="totalBalance" class="kpi-value">$0.00</p>
+            <p id="balanceStatus" class="kpi-meta">No transactions recorded yet</p>
+          </article>
+
+          <article class="kpi-card kpi-income">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Income</span>
+              <span class="kpi-badge badge-green">Inflow</span>
+            </div>
+            <p id="totalIncome" class="kpi-value text-income">$0.00</p>
+            <p id="incomeCount" class="kpi-meta">0 income entries</p>
+          </article>
+
+          <article class="kpi-card kpi-expense">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Expenses</span>
+              <span class="kpi-badge badge-red">Outflow</span>
+            </div>
+            <p id="totalExpenses" class="kpi-value text-expense">$0.00</p>
+            <p id="expenseCount" class="kpi-meta">0 expense entries</p>
+          </article>
+        </section>
+
+        <!-- 2. Monthly Financial Overview Summary -->
+        <section id="monthlySummarySection" class="panel monthly-overview-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Monthly Financial Overview</h2>
+              <p class="panel-subtitle">Track income, expenses, and net savings for a specific month</p>
+            </div>
+            <div class="month-picker-wrap">
+              <label for="overviewMonthSelect" class="sr-only">Select Month</label>
+              <select id="overviewMonthSelect" class="select-control"></select>
+            </div>
+          </div>
+
+          <div class="monthly-stats-grid">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Monthly Income</span>
+              <strong id="monthlyIncomeVal" class="mini-stat-value text-income">$0.00</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Monthly Expenses</span>
+              <strong id="monthlyExpenseVal" class="mini-stat-value text-expense">$0.00</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Monthly Net Savings</span>
+              <strong id="monthlyNetVal" class="mini-stat-value">$0.00</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Savings Rate</span>
+              <strong id="monthlySavingsRate" class="mini-stat-value text-purple">0%</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Charts & Analytics Grid -->
+        <section id="chartsSection" class="charts-grid" aria-label="Financial Charts">
+          <!-- Bar Chart: Monthly Income vs Expenses -->
+          <article class="panel chart-panel chart-panel-wide">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Monthly Income vs Expenses</h2>
+                <p class="panel-subtitle">Grouped bar chart comparing monthly cash inflow &amp; outflow</p>
+              </div>
+              <span class="chart-tag">Bar Chart</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="monthlyBarChart"></canvas>
+              <div id="monthlyBarEmpty" class="chart-empty hidden">
+                Add transactions to view your monthly income vs. expenses chart.
+              </div>
+            </div>
+          </article>
+
+          <!-- Doughnut Chart: Expense Category Breakdown -->
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Expense Category Breakdown</h2>
+                <p class="panel-subtitle">Category-wise expense distribution</p>
+              </div>
+              <span class="chart-tag">Doughnut Chart</span>
+            </div>
+            <div class="chart-canvas-wrap doughnut-wrap">
+              <canvas id="categoryDoughnutChart"></canvas>
+              <div id="doughnutEmpty" class="chart-empty hidden">
+                Add expense records to view category distribution.
+              </div>
+            </div>
+            <div id="categoryBreakdownList" class="breakdown-list"></div>
+          </article>
+
+          <!-- Analytics Chart: Spending by Category -->
+          <article class="panel chart-panel chart-panel-full">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Spending by Category Analytics</h2>
+                <p class="panel-subtitle">Ranked spending comparison across expense categories</p>
+              </div>
+              <span class="chart-tag">Analytics Chart</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="spendingAnalyticsChart"></canvas>
+              <div id="spendingChartEmpty" class="chart-empty hidden">
+                No expenses recorded yet to analyze category spending.
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 4. Analytics Category Details Table (Visible in Analytics View) -->
+        <section id="analyticsTableSection" class="panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Category Spending Breakdown Table</h2>
+              <p class="panel-subtitle">Detailed share of total expenses per category</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Entries</th>
+                  <th>Total Spent</th>
+                  <th>Share of Expenses</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsCategoryTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Recent Transactions (Visible in Dashboard View) -->
+        <section id="recentSection" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Recent Transactions</h2>
+              <p class="panel-subtitle">Your latest 5 financial activities</p>
+            </div>
+            <button type="button" id="viewAllTransactionsBtn" class="btn btn-secondary btn-sm">
+              View All
+            </button>
+          </div>
+          <div id="recentTransactionsList" class="recent-list"></div>
+        </section>
+
+        <!-- 6. Full Transaction Management (Visible in Transactions View) -->
+        <section id="transactionsSection" class="panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">All Transactions</h2>
+              <p class="panel-subtitle">Search, filter, edit, or delete your income and expense entries</p>
+            </div>
+            <button type="button" id="transactionsAddBtn" class="btn btn-primary btn-sm">
+              + New Transaction
+            </button>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="filter-bar">
+            <div class="filter-item filter-search">
+              <label for="searchInput" class="sr-only">Search transactions</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="input-control"
+                placeholder="Search by description or category..."
+              />
+            </div>
+
+            <div class="filter-item">
+              <label for="typeFilter" class="sr-only">Filter by type</label>
+              <select id="typeFilter" class="select-control">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expenses Only</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label for="categoryFilter" class="sr-only">Filter by category</label>
+              <select id="categoryFilter" class="select-control">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label for="monthFilter" class="sr-only">Filter by month</label>
+              <select id="monthFilter" class="select-control">
+                <option value="all">All Months</option>
+              </select>
+            </div>
+
+            <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">
+              Reset
+            </button>
+          </div>
+
+          <!-- Filtered Totals Strip -->
+          <div class="filtered-summary">
+            <span>Showing <strong id="filteredCount">0</strong> transactions</span>
+            <span>Income: <strong id="filteredIncome" class="text-income">$0.00</strong></span>
+            <span>Expenses: <strong id="filteredExpense" class="text-expense">$0.00</strong></span>
+            <span>Net: <strong id="filteredNet">$0.00</strong></span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th class="text-right">Amount</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="transactionsEmpty" class="empty-state hidden">
+            <p>No transactions match your current search or filter criteria.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT TRANSACTION MODAL ================= -->
+  <div id="transactionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="transactionModalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add Transaction</h2>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="transactionForm" class="modal-body" novalidate>
+        <input type="hidden" id="editTransactionId" value="" />
+
+        <div class="form-group">
+          <label>Transaction Type</label>
+          <div class="type-toggle-group">
+            <label class="type-pill">
+              <input type="radio" name="txType" value="expense" checked />
+              <span class="type-pill-label expense-pill">Expense</span>
+            </label>
+            <label class="type-pill">
+              <input type="radio" name="txType" value="income" />
+              <span class="type-pill-label income-pill">Income</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txDescription">Description</label>
+          <input
+            type="text"
+            id="txDescription"
+            placeholder="e.g., Grocery Shopping, Monthly Salary"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="txAmount">Amount ($)</label>
+            <input
+              type="number"
+              id="txAmount"
+              placeholder="0.00"
+              step="0.01"
+              min="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="txDate">Date</label>
+            <input type="date" id="txDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txCategory">Category</label>
+          <select id="txCategory" required></select>
+        </div>
+
+        <div id="txFormError" class="form-error hidden" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="saveTransactionBtn" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRMATION MODAL ================= -->
+  <div id="deleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-backdrop" id="deleteModalBackdrop"></div>
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Delete Transaction</h2>
+        <button type="button" id="closeDeleteModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteConfirmMessage" class="delete-confirm-text">
+          Are you sure you want to delete this transaction? This action cannot be undone.
+        </p>
+        <div class="modal-footer">
+          <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
